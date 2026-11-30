@@ -254,8 +254,6 @@ The server accepts **Personal Access Tokens** passed as a Bearer token in the `A
 Authorization: Bearer tu_pat_...
 ```
 
-OAuth 2.0 (Keycloak) is also supported for direct integrations. Contact [support@textunited.com](mailto:support@textunited.com) for OAuth client credentials.
-
 ---
 
 ## Links
