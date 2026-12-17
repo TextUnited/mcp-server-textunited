@@ -67,6 +67,20 @@ Tokens start with `tu_pat_` and are valid for up to 365 days.
 }
 ```
 
+### Gemini CLI
+
+Use a current version of [Gemini CLI](https://geminicli.com/docs/get-started/installation/). Install the TextUnited extension from the terminal.
+
+```sh
+gemini extensions install https://github.com/TextUnited/mcp-server-textunited
+```
+
+Review the extension when prompted, then enter the token you created in step 1. Gemini CLI stores the token as a sensitive extension setting. For a read-only terminology check, use a token with the `assets:read` scope.
+
+Start a new Gemini CLI session and run `/mcp` to confirm that `textunited` is connected. Then ask Gemini to list the terminology domains in your TextUnited account.
+
+Run `gemini extensions config textunited` to update your token.
+
 ---
 
 ## Scopes
