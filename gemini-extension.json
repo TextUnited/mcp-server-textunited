@@ -1,0 +1,22 @@
+{
+  "name": "textunited",
+  "version": "1.0.0",
+  "description": "Use approved terminology and style guides, manage translation projects, translate documents, and evaluate translation quality in Gemini CLI.",
+  "mcpServers": {
+    "textunited": {
+      "type": "http",
+      "url": "https://mcp.textunited.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${TEXTUNITED_MCP_TOKEN}"
+      }
+    }
+  },
+  "settings": [
+    {
+      "name": "TextUnited personal access token",
+      "description": "Enter a TextUnited personal access token with the scopes your use case requires.",
+      "envVar": "TEXTUNITED_MCP_TOKEN",
+      "sensitive": true
+    }
+  ]
+}
