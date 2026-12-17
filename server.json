@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.textunited/mcp",
+  "title": "TextUnited MCP Server",
+  "description": "Translate text and documents, manage translation projects, and use terminology and style guides.",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.textunited.com/en/blog/connecting-the-textunited-mcp-server",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.textunited.com/mcp"
+    }
+  ]
+}
