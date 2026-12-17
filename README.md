@@ -256,6 +256,39 @@ Authorization: Bearer tu_pat_...
 
 ---
 
+## Publishing to the official MCP Registry
+
+[server.json](server.json) describes the hosted TextUnited MCP server for the official MCP Registry.
+
+### Verify the domain
+
+Use the [registry's DNS authentication guide](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/authentication.mdx#dns-authentication) to set up a company-managed signing key for `textunited.com`. If a registry signing key already exists, reuse it and confirm its public proof record is still present.
+
+Add the public `v=MCPv1` TXT record at the root of `textunited.com` (often shown as `@` in the DNS editor). Keep the private signing key in the company's secret store. Keep the TXT record in place for future listing updates.
+
+### Validate and publish
+
+From a checkout of the reviewed changes, validate the listing with the [publisher CLI](https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/cli/commands.md#installation):
+
+```sh
+mcp-publisher validate server.json
+```
+
+Once the TXT record resolves, authenticate and publish. This example uses an Ed25519 private key in a protected file containing the hex value. For a managed signing key, use the corresponding login command in the DNS authentication guide.
+
+```sh
+mcp-publisher login dns --domain textunited.com --private-key-file /path/to/protected-key.hex
+mcp-publisher publish server.json
+```
+
+Confirm the listing's name, version, and remote URL in the public registry response:
+
+```sh
+curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/com.textunited%2Fmcp/versions/latest'
+```
+
+For future updates, change the listing and increment its version in `server.json`, then validate, authenticate, and publish again. Reuse the DNS record while its signing key remains in use.
+
 ## Links
 
 - [TextUnited](https://www.textunited.com)
