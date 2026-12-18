@@ -1,270 +1,88 @@
-# mcp-server-textunited
-
-> **TextUnited MCP Server** — translation project management, terminology, document translation and text quality tools for AI agents.
+# TextUnited MCP Server
 
 [![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[TextUnited](https://www.textunited.com) is a professional translation management platform. This MCP server exposes its core capabilities as tools so that AI agents (Claude, Cursor, Copilot and others) can manage translation projects, search terminology databases, translate documents and evaluate text quality — directly from a conversation.
+[TextUnited](https://www.textunited.com/) is an enterprise language layer that uses the risk level your team sets to determine how each translation is produced and reviewed. It applies your approved terminology and style guides across translation workflows, including AI translation.
 
----
+The TextUnited Model Context Protocol (MCP) server connects compatible AI assistants to your TextUnited account. Your assistant can look up approved terms, use your language resources to translate text and files, check translation quality, and create or track translation projects. Available actions depend on your TextUnited permissions and MCP client.
+
+## What you can do
+
+| Area | Examples |
+| --- | --- |
+| Terminology | Find approved terms by language and domain, check term status, and manage concepts, terms, domains, and tags with write access. |
+| Style guides | Read style guides and language variants. Create or update them with write access. |
+| Text translation | Translate text into one or more target languages. Use your company’s translation memory and select terminology, a domain, or a style guide as appropriate. |
+| File translation | Upload supported files, check processing status, and download the translated results as a ZIP. |
+| Translation projects | Create multilingual projects from prepared files and check project status and progress. |
+| Translation quality | Evaluate a source and translation pair against a style guide and quality profile. Use the results to inform human review. |
 
 ## Quick start
 
-### 1. Get a Personal Access Token
+1. Add a remote MCP server in your client. Use `https://mcp.textunited.com/mcp` as the server URL and **Streamable HTTP** as the transport. Some clients label it **HTTP**.
+2. Choose OAuth or a personal access token, depending on what your client supports.
+3. Verify access with an account-specific request. Try asking, “List the terminology domains in my TextUnited account.” A successful response to a general language-list request only verifies that the client can reach the server.
 
-Sign in to [app.textunited.com](https://app.textunited.com), go to **Settings → API & Integrations → Personal Access Tokens**, and create a token with the scopes your use case requires (see [Scopes](#scopes) below).
+### OAuth
 
-Tokens start with `tu_pat_` and are valid for up to 365 days.
+If your client supports OAuth for remote MCP servers, select OAuth when you add the server, then sign in to TextUnited and authorize access. For ChatGPT, custom MCP availability and actions depend on your plan, workspace settings, and TextUnited permissions.
 
-### 2. Add the server to your MCP client
+### Personal access token
 
-**Claude Desktop** (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+1. Sign in to [TextUnited](https://app.textunited.com/) and go to **Account → Security & access → API tokens**.
+2. Create a personal access token with the scopes required for your workflow. Start with `assets:read` for the terminology example above.
+3. Copy the token when it is displayed and configure your client to send it as a Bearer token.
 
-```json
-{
-  "mcpServers": {
-    "textunited": {
-      "type": "streamable-http",
-      "url": "https://mcp.textunited.com/mcp",
-      "headers": {
-        "Authorization": "Bearer tu_pat_YOUR_TOKEN_HERE"
-      }
-    }
-  }
-}
+```http
+Authorization: Bearer tu_pat_YOUR_TOKEN_HERE
 ```
 
-**Cursor** (`.cursor/mcp.json` in your project, or global `~/.cursor/mcp.json`):
+For client-specific setup, see [Connect the TextUnited MCP server to your AI tools](https://www.textunited.com/en/blog/connecting-the-textunited-mcp-server).
 
-```json
-{
-  "mcpServers": {
-    "textunited": {
-      "type": "streamable-http",
-      "url": "https://mcp.textunited.com/mcp",
-      "headers": {
-        "Authorization": "Bearer tu_pat_YOUR_TOKEN_HERE"
-      }
-    }
-  }
-}
-```
+## Token scopes
 
-**VS Code / GitHub Copilot** (`.vscode/mcp.json`):
+| Scope | Use |
+| --- | --- |
+| `assets:read` | Look up terminology and style guides. |
+| `assets:write` | Manage terminology and style guides. |
+| `projects:read` | List translation projects and check their details and progress. |
+| `projects:write` | Upload documents, submit file translations, and create translation projects. |
 
-```json
-{
-  "servers": {
-    "textunited": {
-      "type": "http",
-      "url": "https://mcp.textunited.com/mcp",
-      "headers": {
-        "Authorization": "Bearer tu_pat_YOUR_TOKEN_HERE"
-      }
-    }
-  }
-}
-```
+The client discovers tools available to the connected account. For a lookup-only workflow, start with read access. For translation and quality workflows, check the tools available to your connection. See [API authentication and scopes](https://docs.textunited.com/docs/authentication) for general token guidance.
 
----
+## Example prompts
 
-## Scopes
+**Check terminology before publishing**
 
-Each Personal Access Token carries one or more scopes. Request only the scopes your agent needs.
+> Find the approved German term for “Feature name” in our product terminology. Show the domain and term status.
 
-| Scope | Access |
-|-------|--------|
-| `projects:read` | List and read translation projects |
-| `projects:write` | Create translation projects, upload and translate documents |
-| `assets:read` | Read terminology databases, style guides, quality skills |
-| `assets:write` | Create and update terminology, domains, style guides |
-| `admin:read` | List users and agencies in your account |
-| `admin:write` | Manage users and agencies |
+**Translate with company language resources**
 
----
+> Translate this release note into German. Use our product terminology and German style guide. List any terms that need clarification.
 
-## Tools
+**Check a translation**
 
-### Reference data (no scope required)
+> Evaluate this German translation against the source and our German style guide. Flag issues that a reviewer should check.
 
-| Tool | Description |
-|------|-------------|
-| `list_languages` | All supported languages with numeric IDs — used throughout as `languageId` |
-| `list_countries` | All supported countries with IDs |
-| `list_currencies` | All supported currencies with IDs |
+**Track a project**
 
-### Translation projects
+> Find the translation project named “Product manual update.” Summarize its status and progress for each target language.
 
-Requires `projects:read` or `projects:write`.
+## Troubleshooting
 
-| Tool | Scope | Description |
-|------|-------|-------------|
-| `list_projects` | read | List your translation projects, newest first, with pagination |
-| `get_project_details` | read | Full details of one target-language project: languages, state, progress, team, documents, work packages |
-| `create_multilingual_project` | write | Create a multilingual project from an uploaded source batch |
-| `get_project_creation_guide` | read | Step-by-step workflow guide — read this before preparing a creation request |
-| `list_project_scenarios` | read | Translation scenarios: human translation, machine translation, proofreading combinations |
-| `list_project_states` | read | Project state identifiers for filtering |
-| `list_project_creation_states` | read | Valid initial states for project creation |
-| `list_file_project_processes` | read | Optional automated processes (quality evaluation, glossary translation) |
-| `list_quality_report_actions` | read | Decisions available after a quality evaluation process |
+- **Connection fails.** Check that the client supports remote MCP over HTTP, that the URL includes `/mcp`, and that custom MCP servers are allowed in your workspace.
+- **The server connects, but account data is unavailable.** Check the connected TextUnited account, token expiry, and scopes.
+- **An expected action is missing.** Check the tools listed by your client and the permissions granted to the connection.
 
-### Document upload & translation
+## Resources
 
-Requires `projects:write`.
-
-| Tool | Description |
-|------|-------------|
-| `get_document_translation_guide` | Workflow guide — read before uploading documents |
-| `create_convert_batch_upload` | Start a new document upload batch |
-| `add_convert_batch_file` | Add a file to an upload batch |
-| `get_convert_batch_status` | Check conversion progress |
-| `wait_for_convert_batch` | Wait for a batch to finish conversion |
-| `translate_convert_batch` | Submit a converted batch for translation |
-
-### Terminology (concepts & domains)
-
-Requires `assets:read` or `assets:write`.
-
-| Tool | Scope | Description |
-|------|-------|-------------|
-| `list_domains` | read | List terminology domains (subject areas) |
-| `create_domain` | write | Create a terminology domain |
-| `rename_domain` | write | Rename a domain |
-| `set_domain_state` | write | Activate or deactivate a domain |
-| `search_concepts` | read | Full-text search across terminology entries |
-| `get_concept` | read | Retrieve one terminology concept with all its terms |
-| `create_concept` | write | Create a new terminology concept with terms |
-| `update_concept` | write | Update an existing concept |
-| `delete_concept` | write | Delete a concept |
-| `list_concept_classes` | read | Concept class identifiers |
-| `list_concept_imports` | read | List past bulk terminology imports |
-| `list_term_statuses` | read | Term status identifiers (Approved, Deprecated, …) |
-| `list_term_genders` | read | Term gender identifiers |
-| `list_term_numbers` | read | Term number (singular/plural) identifiers |
-| `list_term_parts_of_speech` | read | Part-of-speech identifiers |
-| `list_tags` | read | Terminology tags |
-| `create_tag` | write | Create a terminology tag |
-| `get_terminology_regex_help` | read | Regex syntax reference for terminology matching rules |
-
-### Style guides
-
-Requires `assets:read` or `assets:write`.
-
-| Tool | Scope | Description |
-|------|-------|-------------|
-| `list_style_guides` | read | List style guides in your account |
-| `get_style_guide` | read | Retrieve one style guide |
-| `create_style_guide` | write | Create a style guide from a template |
-| `update_style_guide` | write | Update a style guide |
-| `delete_style_guide` | write | Delete a style guide |
-| `get_style_guide_variant` | read | Retrieve one language variant of a style guide |
-| `create_style_guide_variant` | write | Create a language variant |
-| `update_style_guide_variant` | write | Update a language variant |
-| `delete_style_guide_variant` | write | Delete a language variant |
-| `list_style_guide_statuses` | read | Style guide status identifiers |
-| `list_style_guide_templates` | read | Available templates for new style guides |
-| `get_style_guide_template` | read | Retrieve one template |
-
-### Translation quality
-
-Requires `assets:read` or `assets:write`.
-
-| Tool | Scope | Description |
-|------|-------|-------------|
-| `evaluate_translation_quality` | read | Score a translation against a style guide and skill profile |
-| `list_skills` | read | List quality skill profiles available in your account |
-| `run_skill_report` | read | Run a quality report for a skill profile |
-| `get_skill_report` | read | Retrieve a previously run skill report |
-
-### Machine translation
-
-Requires `assets:read`.
-
-| Tool | Scope | Description |
-|------|-------|-------------|
-| `translate_text` | read | Translate a text string into one or more target languages |
-
-### Account management
-
-Requires `admin:read` or `admin:write`.
-
-| Tool | Scope | Description |
-|------|-------|-------------|
-| `list_users` | read | List users in your account |
-| `list_agencies` | read | List translation agencies connected to your account |
-
----
-
-## Example workflows
-
-### Translate a document end-to-end
-
-```
-1. get_document_translation_guide   → read the workflow
-2. list_languages                   → find source and target language IDs
-3. create_convert_batch_upload      → start an upload
-4. add_convert_batch_file           → upload the file
-5. wait_for_convert_batch           → wait for conversion to finish
-6. get_project_creation_guide       → read the project creation workflow
-7. create_multilingual_project      → create the project
-8. get_project_details              → track progress
-```
-
-### Search and update terminology
-
-```
-1. list_languages                   → find language ID
-2. list_domains                     → pick the right subject area
-3. search_concepts                  → find existing entries
-4. get_concept                      → inspect one entry
-5. update_concept                   → correct a term or add a language
-```
-
-### Evaluate translation quality
-
-```
-1. list_skills                      → find the quality profile
-2. list_style_guides                → find the style guide
-3. evaluate_translation_quality     → score source + translation pair
-```
-
----
-
-## Supported MCP clients
-
-| Client | Support |
-|--------|---------|
-| Claude Desktop | ✅ Streamable HTTP |
-| Claude.ai (web) | ✅ Remote MCP |
-| Cursor | ✅ Streamable HTTP |
-| VS Code + Copilot | ✅ HTTP |
-| Windsurf | ✅ Streamable HTTP |
-| Cline | ✅ HTTP |
-| Any MCP-compatible client | ✅ Streamable HTTP transport |
-
----
-
-## Authentication
-
-The server accepts **Personal Access Tokens** passed as a Bearer token in the `Authorization` header:
-
-```
-Authorization: Bearer tu_pat_...
-```
-
----
-
-## Links
-
-- [TextUnited](https://www.textunited.com)
-- [TextUnited Help Center](https://help.textunited.com)
-- [API documentation](https://app.textunited.com/api/docs)
-- [Support](mailto:support@textunited.com)
-
----
+- [TextUnited MCP overview](https://www.textunited.com/en/mcp-server)
+- [MCP connection guide](https://www.textunited.com/en/blog/connecting-the-textunited-mcp-server)
+- [TextUnited API documentation](https://docs.textunited.com/docs/introduction)
+- [TextUnited n8n community node](https://github.com/TextUnited/n8n-nodes-textunited) for automated workflows
+- [Contact TextUnited support](mailto:support@textunited.com)
 
 ## License
 
-MIT © TextUnited
+[MIT](LICENSE) © TextUnited
